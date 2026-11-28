@@ -51,6 +51,7 @@
 #     REMOTE_USER=your-ssh-username
 #     REMOTE_HOST=your-ssh-host
 #     REMOTE_PATH=path/to/remote/directory
+#     REMOTE_RPC_KEY=~/.ssh/wp-env-rpc  # SSH identity for remote commands
 #
 #   The remote host must have ~/.wpenvrc sourced (handled automatically by this script).
 #
@@ -63,7 +64,7 @@
 #
 set -euo pipefail
 
-# Verify the configuration file exists and source it to get REMOTE_USER, REMOTE_HOST, and REMOTE_PATH
+# Load the remote connection settings.
 if [ -f '.wp-env.conf' ]; then
   # shellcheck source=.wp-env.conf
   source .wp-env.conf
@@ -72,12 +73,17 @@ else
   echo 'REMOTE_USER=your-ssh-username' >&2
   echo 'REMOTE_HOST=your-ssh-host' >&2
   echo 'REMOTE_PATH=path/to/remote/directory' >&2
+  echo 'REMOTE_RPC_KEY=~/.ssh/wp-env-rpc' >&2
   exit 1
 fi
 
 # Verify that the necessary environment variables are set
 if [ -z "${REMOTE_USER:-}" ] || [ -z "${REMOTE_HOST:-}" ] || [ -z "${REMOTE_PATH:-}" ]; then
   echo 'REMOTE_USER, REMOTE_HOST, and REMOTE_PATH must be set in .wp-env.conf' >&2
+  exit 1
+fi
+if [ -z "${REMOTE_RPC_KEY:-}" ]; then
+  echo 'Set REMOTE_RPC_KEY in .wp-env.conf to the path of the SSH identity for remote commands.' >&2
   exit 1
 fi
 

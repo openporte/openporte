@@ -143,9 +143,6 @@ OpenPortePlugin::$custom_script_src = plugin_dir_url(__FILE__) . "public/custom.
 // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 
 register_activation_hook(__FILE__, 'openporte_activate');
-register_deactivation_hook(__FILE__, 'openporte_deactivate');
-
-add_action('after_plugin_row_' . plugin_basename(__FILE__), 'openporte_plugin_custom_message');
 
 add_shortcode( 'openporte', 'openporte_render_shortcode' );
 // Deprecated [altcha] alias kept for back-compat; remove in a future release.
@@ -352,13 +349,4 @@ function openporte_migrate_legacy_options()
       update_option($new_key, $legacy_value);
     }
   }
-}
-
-function openporte_deactivate()
-{
-}
-
-function openporte_plugin_custom_message()
-{
-
 }

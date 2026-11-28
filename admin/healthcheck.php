@@ -32,6 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 add_action('current_screen', 'openporte_maybe_check_custom_endpoint');
 add_action('current_screen', 'openporte_maybe_check_replay_protection');
+add_filter( 'debug_information', 'openporte_site_health_replay_info' );
 
 /**
  * Whether the current admin screen is OpenPorte's own settings page
@@ -168,58 +169,108 @@ function openporte_evaluate_expires_setting($expires)
 }
 
 /**
- * Evaluate the state of the reuse counter. Split from the notice so it stays
- * testable.
+ * Report the configured replay limit, the counter's storage and any recent failure.
  *
  * @since 1.29.0
  *
  * @return array{level:string,message:string}
  */
-function openporte_evaluate_replay_protection()
-{
-  $health = get_option(OpenPortePlugin::$option_replay_health, array());
-  $count = (is_array($health) && isset($health['count'])) ? intval($health['count']) : 0;
-  $last = (is_array($health) && isset($health['last'])) ? intval($health['last']) : 0;
+function openporte_evaluate_replay_protection() {
+  $health = get_option( OpenPortePlugin::$option_replay_health, array() );
+  $health = is_array( $health ) ? $health : array();
+  $count  = (int) ( $health['count'] ?? 0 );
+  $last   = (int) ( $health['last'] ?? 0 );
   // Only report a store that is failing now: the counter restarts by itself
   // once a day has passed without an incident.
-  if ($count > 0 && $last > 0 && (time() - $last) < DAY_IN_SECONDS) {
+  if ( $count > 0 && $last > 0 && ( time() - $last ) < DAY_IN_SECONDS ) {
     // No submission count in the message: the record is sampled (at most one
     // incident a minute) and its increment is not atomic, so what it honestly
     // supports is that this happened and when it last did. See
     // OpenPortePlugin::record_replay_failopen().
     return array(
-      'level' => 'warning',
+      'level'   => 'warning',
       'message' => sprintf(
         /* translators: %s is a duration such as "5 mins" */
-        __('Submissions were accepted without being counted in the last %s, because the reuse counter could not be stored. Protection degrades to accepting valid challenges unconditionally while that lasts — check the persistent object cache or the database.', 'openporte'),
-        human_time_diff($last)
+        __( 'Submissions were accepted without being counted in the last %s, because the reuse counter could not be stored. Protection degrades to accepting valid challenges unconditionally while that lasts — check the persistent object cache or the database.', 'openporte' ),
+        human_time_diff( $last )
       ),
     );
   }
   $limit = OpenPortePlugin::$instance->get_replaylimit();
-  if ($limit <= 0) {
+  if ( $limit <= 0 ) {
     return array(
-      'level' => 'warning',
-      'message' => __('Replay limit is 0, so replay protection is off: a solved challenge is accepted for as long as it stays valid, however many times it is submitted. This is the behaviour of releases before 1.29.0.', 'openporte'),
+      'level'   => 'warning',
+      'message' => __( 'Replay limit is 0, so replay protection is off: a solved challenge is accepted for as long as it stays valid, however many times it is submitted. This is the behaviour of releases before 1.29.0.', 'openporte' ),
     );
   }
 
-  return array(
-    'level' => 'success',
-    'message' => sprintf(
-      /* translators: %1$d is the configured Replay limit, %2$s names where the counter is stored */
-      _n(
-        'Each solved challenge is accepted %1$d time, counted in %2$s.',
-        'Each solved challenge is accepted up to %1$d times, counted in %2$s.',
-        $limit,
-        'openporte'
-      ),
+  $message = sprintf(
+    /* translators: %1$d is the configured Replay limit, %2$s names where the counter is stored. */
+    _n(
+      'Each solved challenge is accepted %1$d time, counted in %2$s.',
+      'Each solved challenge is accepted up to %1$d times, counted in %2$s.',
       $limit,
-      wp_using_ext_object_cache()
-        ? __('the persistent object cache', 'openporte')
-        : __('the database', 'openporte')
+      'openporte'
     ),
+    $limit,
+    wp_using_ext_object_cache()
+      ? __( 'the persistent object cache', 'openporte' )
+      : __( 'the database', 'openporte' )
   );
+  $note = openporte_get_apcu_replay_note();
+  if ( '' !== $note ) {
+    $message .= ' ' . $note;
+  }
+
+  return array(
+    'level'   => 'success',
+    'message' => $message,
+  );
+}
+
+/**
+ * Describe the scope of the replay counter for an APCu object-cache drop-in.
+ *
+ * @since 1.32.0
+ *
+ * @return string Translated note, or an empty string for other backends.
+ */
+function openporte_get_apcu_replay_note() {
+  if ( ! wp_using_ext_object_cache() ) {
+    return '';
+  }
+
+  // The APCu PHP extension can be loaded even when another backend stores the counters.
+  $dropins = get_dropins();
+  if ( false === stripos( $dropins['object-cache.php']['Name'] ?? '', 'APCu' ) ) {
+    return '';
+  }
+
+  return __( 'APCu stores the replay counter on this server. If your site uses multiple web servers, each server enforces its own replay limit.', 'openporte' );
+}
+
+/**
+ * Include the per-server limit in Tools > Site Health > Info when applicable.
+ *
+ * @since 1.32.0
+ *
+ * @param array $info Site Health information sections.
+ * @return array Updated information sections.
+ */
+function openporte_site_health_replay_info( $info ) {
+  $note = openporte_get_apcu_replay_note();
+  if ( '' !== $note && OpenPortePlugin::$instance->get_replaylimit() > 0 ) {
+    $info['openporte'] = array(
+      'label'  => __( 'OpenPorte Spam Protection', 'openporte' ),
+      'fields' => array(
+        'replay_limit' => array(
+          'label' => __( 'Replay limit', 'openporte' ),
+          'value' => $note,
+        ),
+      ),
+    );
+  }
+  return $info;
 }
 
 /**

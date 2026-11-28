@@ -20,9 +20,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 FORMAT="${1:-text}"
 REPORTFILE="${2:-}"
 
-# Everything that is not plugin source. Mirrors the exclusions in
-# phpcs.xml.dist, plus .claude/worktrees — agent worktrees hold full checkouts
-# of the repo and would otherwise be reported once per worktree.
+# Like phpcs.xml.dist, skip agent worktrees under .claude/ because each
+# contains another checkout of the plugin.
 EXCLUDE='*vendor/*,*node_modules/*,*tests/*,*local/*,*.claude/*'
 
 # PHPMD 2.15 is not deprecation-clean on PHP 8.4+; its own notices would

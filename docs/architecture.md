@@ -218,7 +218,8 @@ admin/
   healthcheck.php          Settings-screen checks surfaced as admin notices:
                            the Custom-mode Challenge URL probe (transient-cached),
                            the Expiration advisory, and replay-protection status.
-                           See "Challenge tuning".
+                           Also reports per-server counting in Site Health Info
+                           for APCu object caches. See "Challenge tuning".
   index.php                Silence-is-golden guard.
 integrations/              15 integration files (each self-registers its hooks):
   wordpress.php            WP login / register / comments / reset-password.
@@ -253,7 +254,7 @@ public/
   admin.css                Settings-page styles.
   widget.php               Adds `async defer type="module"` to the widget <script> tag.
   index.php                Silence-is-golden guard.
-languages/                 29 locales (.po/.mo) + openporte.pot. Workflow: docs/agents/i18n.md.
+languages/                 Locale catalogs (.po/.mo) + openporte.pot. Workflow: docs/agents/i18n.md.
 docs/                      Maintainer docs: architecture.md, security-audit.md,
                            replay-protection.md, maintenance-testing.md,
                            release-preparation.md, agents/, acceptance/.

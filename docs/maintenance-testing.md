@@ -196,6 +196,7 @@ Create a `.wp-env.conf` file in the repository root with your remote connection 
 REMOTE_USER='your-ssh-username'
 REMOTE_HOST='your-ssh-host'
 REMOTE_PATH='path/to/remote/directory'
+REMOTE_RPC_KEY=~/.ssh/wp-env-rpc  # SSH identity for remote commands
 ```
 
 This file is **sourced** by the script, so it must contain valid shell syntax.
