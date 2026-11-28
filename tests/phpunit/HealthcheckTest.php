@@ -74,6 +74,51 @@ class HealthcheckTest extends OpenPorteTestCase
     $this->assertStringContainsString('persistent object cache', $result['message']);
   }
 
+  /**
+   * Both admin screens report per-server counting only for an active APCu counter.
+   *
+   * @since 1.32.0
+   *
+   * @dataProvider replay_cache_configurations
+   * @param bool   $persistent Whether WordPress uses the external object cache.
+   * @param string $name       Name in the object-cache.php header.
+   * @param int    $limit      Configured replay limit.
+   * @param bool   $expected   Whether the note should appear.
+   */
+  public function test_apcu_replay_note( $persistent, $name, $limit, $expected ) {
+    OpenPorte_Test_Env::$external_object_cache = $persistent;
+    OpenPorte_Test_Env::$dropins = array( 'object-cache.php' => array( 'Name' => $name ) );
+    OpenPorte_Test_Env::$options[ OpenPortePlugin::$option_replaylimit ] = $limit;
+
+    $settings = openporte_evaluate_replay_protection();
+    $info     = openporte_site_health_replay_info( array( 'wp-core' => array() ) );
+    $note     = 'each server enforces its own replay limit';
+
+    $this->assertSame( $expected, str_contains( $settings['message'], $note ) );
+    if ( $expected ) {
+      $this->assertStringContainsString( $note, $info['openporte']['fields']['replay_limit']['value'] );
+      $this->assertArrayHasKey( 'wp-core', $info );
+    } else {
+      $this->assertSame( array( 'wp-core' => array() ), $info );
+    }
+  }
+
+  /**
+   * Supply active, inactive, and disabled replay-counter configurations.
+   *
+   * @since 1.32.0
+   *
+   * @return array Named test cases for the APCu replay note.
+   */
+  public static function replay_cache_configurations() {
+    return array(
+      'APCu'       => array( true, 'APCu Objects Cache Handler', 5, true ),
+      'Redis'      => array( true, 'Redis Object Cache', 5, false ),
+      'database'   => array( false, 'APCu Objects Cache Handler', 5, false ),
+      'limit of 0' => array( true, 'APCu Objects Cache Handler', 0, false ),
+    );
+  }
+
   public function test_the_endpoint_check_succeeds_when_the_backend_sets_an_expiry()
   {
     $response = $this->endpoint_response('abcd?expires=' . (time() + 1200) . '&', self::SECRET);

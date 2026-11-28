@@ -4,6 +4,11 @@ Vendored from [`altcha-org/altcha`](https://github.com/altcha-org/altcha).
 MIT-licensed at time of last upgrade (verify on each upgrade).
 Current version tracked by `OPENPORTE_WIDGET_VERSION` in `openporte.php`.
 
+Keep the comment-only `public/altcha.js` beside the minified bundle. Its link
+to the upstream Svelte source is easy to find when inspecting the distributed
+plugin. The Source Code section in `readme.txt` gives plugin-directory readers
+the same link.
+
 ## Upgrade procedure
 
 1. Confirm upstream release is OSI-approved OSS; update "Upstream provenance ledger"

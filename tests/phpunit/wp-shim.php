@@ -49,6 +49,14 @@ class OpenPorte_Test_Env
   /** @var bool Whether wp_using_ext_object_cache() reports a persistent cache. */
   public static $external_object_cache = false;
 
+  /**
+   * Drop-in headers keyed by filename, as returned by get_dropins().
+   *
+   * @since 1.32.0
+   * @var array
+   */
+  public static $dropins = array();
+
   /** @var bool When true, wp_cache_incr() always fails — a broken drop-in. */
   public static $broken_cache_incr = false;
 
@@ -99,10 +107,11 @@ class OpenPorte_Test_Env
   /**
    * Restore a pristine environment. Call from setUp().
    *
+   * @since 1.29.0
+   *
    * @param array<string,mixed> $options Options to seed the table with.
    */
-  public static function reset($options = array())
-  {
+  public static function reset( $options = array() ) {
     self::$options = $options;
     self::$cache = array();
     self::$cache_adds = array();
@@ -111,6 +120,7 @@ class OpenPorte_Test_Env
     self::$filters = array();
     self::$current_filter = '';
     self::$external_object_cache = false;
+    self::$dropins = array();
     self::$broken_cache_incr = false;
     self::$string_cache_incr = false;
     self::$broken_timeout_add = false;
@@ -209,6 +219,17 @@ function set_transient($key, $value, $ttl = 0)
 }
 
 /* ------------------------------------------------------------ object cache */
+
+/**
+ * Return the drop-in headers for the current test.
+ *
+ * @since 1.32.0
+ *
+ * @return array Drop-ins keyed by filename.
+ */
+function get_dropins() {
+  return OpenPorte_Test_Env::$dropins;
+}
 
 function wp_using_ext_object_cache()
 {
