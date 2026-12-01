@@ -3,11 +3,12 @@ const { wp } = require('../helpers');
 
 /**
  * Contact Form 7 (AJAX riding the native form submit pipeline).
- * Uses the "Contact Us" page provisioned by tests/bin/wp-init.sh.
+ * Uses the "Contact Us" page seeded by the bench or compatibility fixture.
  *
  * Status mapping (form element's data-status): captcha pass = 'sent', or
  * 'failed' when the bench has no mailer (mail failure happens AFTER the spam
  * check, so it still proves the captcha was accepted); captcha fail = 'spam'.
+ * The compatibility fixture suppresses mail and requires 'sent'.
  */
 module.exports = {
   key: 'contact-form-7',
@@ -41,10 +42,12 @@ module.exports = {
     await page.locator('form.wpcf7-form [type="submit"]').click();
   },
 
+  /** Assert the submission passed verification in the current fixture. */
   async expectAccepted(page) {
+    const status = process.env.OPENPORTE_E2E_CF7_SKIP_MAIL === '1' ? 'sent' : /^(sent|failed)$/;
     await expect(page.locator('form.wpcf7-form')).toHaveAttribute(
       'data-status',
-      /^(sent|failed)$/
+      status
     );
   },
 

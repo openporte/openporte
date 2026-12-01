@@ -146,11 +146,11 @@ docs/maintenance-testing.md to have an overview of the testing approach.
 4. wp-cli bridge: settings are flipped between tests via
    `./wp-env.sh run cli -- wp option …` (default). Override with
    `WP_CLI_CMD="wp-env run cli -- wp"` for a local wp-env.
-5. Node ≥ 18. Then:
+5. Node.js 24. Then:
 
 ```sh
 cd tests/e2e
-npm install
+npm ci
 npx playwright install chromium
 ```
 
