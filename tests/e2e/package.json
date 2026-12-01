@@ -5,10 +5,12 @@
   "scripts": {
     "test": "playwright test",
     "test:ajax": "OPENPORTE_E2E_TRANSPORT=ajax playwright test settings-matrix.spec.js",
+    "test:compatibility": "MATRIX_DRIVERS=contact-form-7 OPENPORTE_E2E_TRANSPORT=rest OPENPORTE_E2E_CF7_SKIP_MAIL=1 playwright test admin-settings.spec.js settings-matrix.spec.js --grep @compatibility",
     "test:headed": "playwright test --headed",
     "report": "playwright show-report"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.0"
+    "@playwright/test": "^1.49.0",
+    "@wordpress/env": "12.2.0"
   }
 }

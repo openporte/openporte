@@ -1,6 +1,9 @@
 const { test, expect } = require('@playwright/test');
 const { wp, wpSetOption } = require('./helpers');
 
+// Skip animated wp-admin view transitions when asserting the new page state.
+test.use({ reducedMotion: 'reduce' });
+
 /**
  * The settings page's live behaviour (issue #102): public/admin.js switches
  * the mode-specific fields as API Mode changes, and reveals the number input
@@ -137,7 +140,7 @@ test('a "Custom" preset reveals its number input', async ({ page }) => {
   }
 });
 
-test('saving in Custom mode keeps the stored values of the disabled fields', async ({ page }) => {
+test('saving in Custom mode keeps the stored values of the disabled fields', { tag: '@compatibility' }, async ({ page }) => {
   await fields(page).api.selectOption('custom');
   await expectMode(page, true);
 

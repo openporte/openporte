@@ -43,10 +43,8 @@ GPL project has been removed from GitHub by its original author — there is no 
 upstream to reference or merge from. **We are the canonical source.** Style and
 structure decisions are ours alone. License: GPLv2 or later.
 
-Pure PHP WordPress plugin at runtime — no build step is required to run it. There is no
-CI, but there are two automated suites you can run yourself: a PHPUnit unit suite
-(`tests/phpunit/`, `npm run test:unit`) and a Playwright browser suite (`tests/e2e/`,
-against the wp-env bench). Composer (dev-only: `phpcs`/`phpmd`/`phpstan`/`phpunit`) and
+Pure PHP WordPress plugin at runtime — no build step is required to run it.
+Composer (dev-only: `phpcs`/`phpmd`/`phpstan`/`phpunit`) and
 npm (`bin/release/*.sh` release-prep scripts, see `docs/release-preparation.md`) are dev
 tooling, not shipped — both are excluded via `.distignore`.
 
@@ -82,7 +80,8 @@ memory or docs — audit the source. Two ways:
 
 ## Verification protocol
 
-There is no CI. Two suites are run by hand, cheapest first:
+For GitHub Actions compatibility checks, version pins, and release evidence,
+see `tests/compatibility/README.md`. Run the relevant suites locally, cheapest first:
 
 - **PHPUnit** (`tests/phpunit/`, `npm run test:unit`) — seconds, no WordPress and
 no Docker: it runs against a small WordPress stand-in (`tests/phpunit/wp-shim.php`).

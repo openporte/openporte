@@ -27,6 +27,7 @@ AGENTS.md
 composer.json
 composer.lock
 CONTRIBUTING.md
+GLOSSARY.md
 package.json
 package-lock.json
 phpcs.xml.dist
