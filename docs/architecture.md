@@ -252,6 +252,8 @@ public/
   admin.js                 Settings-page toggle (enables Challenge URL in custom mode).
   admin.css                Settings-page styles.
   widget.php               Adds `async defer type="module"` to the widget <script> tag.
+                           Prints the <noscript><style> on wp_head/login_head that
+                           reveals the hidden no-JavaScript message (#165).
   index.php                Silence-is-golden guard.
 languages/                 29 locales (.po/.mo) + openporte.pot. Workflow: docs/agents/i18n.md.
 docs/                      Maintainer docs: architecture.md, security-audit.md,

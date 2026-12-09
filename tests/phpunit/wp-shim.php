@@ -46,6 +46,14 @@ class OpenPorte_Test_Env
   /** @var string Value returned by current_filter(). */
   public static $current_filter = '';
 
+  /**
+   * Every string passed to wp_kses(), in call order.
+   *
+   * @since 1.30.4
+   * @var array<int,string>
+   */
+  public static $kses_inputs = array();
+
   /** @var bool Whether wp_using_ext_object_cache() reports a persistent cache. */
   public static $external_object_cache = false;
 
@@ -120,6 +128,7 @@ class OpenPorte_Test_Env
     self::$sent_json_status = null;
     self::$active_plugins = array();
     self::$logged_in = false;
+    self::$kses_inputs = array();
   }
 
   /**
@@ -448,7 +457,23 @@ function esc_attr($text) { return $text; }
 function esc_url($url) { return $url; }
 function esc_url_raw($url) { return $url; }
 function sanitize_text_field($value) { return is_string($value) ? trim($value) : $value; }
-function wp_kses($string, $allowed) { return $string; }
+/**
+ * Stand-in for wp_kses(), faithful to WordPress 7.2+ on one point only: the
+ * HTML API sanitizer stops at the first <noscript> opener and drops it and
+ * everything after it, even when `noscript` is allowed (#165). Everything
+ * else passes through unchanged: tag and attribute filtering is not emulated.
+ * Each input is recorded in OpenPorte_Test_Env::$kses_inputs.
+ *
+ * @since 1.30.4
+ */
+function wp_kses($string, $allowed)
+{
+  OpenPorte_Test_Env::$kses_inputs[] = $string;
+  if (!preg_match('#<noscript(?=[\s/>])#i', (string) $string, $match, PREG_OFFSET_CAPTURE)) {
+    return $string;
+  }
+  return substr($string, 0, $match[0][1]);
+}
 function wp_kses_post($string) { return $string; }
 function wp_unslash($value) { return $value; }
 function absint($value) { return abs(intval($value)); }
