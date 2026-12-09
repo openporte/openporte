@@ -17,6 +17,24 @@ consistency. Before creating one, verify it's project-specific, reusable, has cl
 inputs/outputs/success criteria, and follows the spec. Skills live in
 `.agents/skills/`, one directory per skill (see its README).
 
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues in `openporte/openporte` (via the `gh`
+CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical triage labels (`needs-triage`, `needs-info`,
+`ready-for-agent`, `ready-for-human`, `wontfix`), label strings unchanged. See
+`docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See
+`docs/agents/domain.md`.
+
 ## Memory
 
 Durable, cross-session facts about how to work with the maintainer live in
