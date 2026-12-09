@@ -169,7 +169,7 @@ if [[ ${#REMAINING_ARGS[@]} -ge 2 ]] && [[ "${REMAINING_ARGS[0]}" == "plugin-che
     "run" "cli" "--" "wp" "plugin" "check" "${PLUGIN_CHECK_SLUG}" \
     "--include-experimental" \
     "--exclude-directories=tests" \
-    "--exclude-files=.wp-env.conf,.wpenvrc,.wp-env.json,wp-env.sh"
+    "--use-pcpignore"
   )
 fi
 
@@ -254,6 +254,7 @@ if [[ "$IS_START" == "true" ]] || [[ -n "$PLUGIN_CHECK_SLUG" ]]; then
   rsync -az --delete --include="wp-env.sh" --include=".wp*" \
       --include="tests/" --include="tests/bin/" --include="tests/bin/wp-init.sh" \
       --include="tests/e2e/package.json" --include="tests/e2e/package-lock.json" \
+      --include=".distignore" --include ".pcpignore" \
       --exclude="tests/e2e/node_modules" \
       --exclude="tests/e2e/playwright-report" --exclude="tests/e2e/test-results" \
       --exclude-from=./.distignore \
