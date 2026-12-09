@@ -242,6 +242,8 @@ class OpenPortePlugin
     'div' => array(
       'class' => array(),
       'style' => array(),
+      // The no-JavaScript message (render_widget(), #165).
+      'hidden' => array(),
     ),
     'input' => array(
       'class' => array(),
@@ -1576,6 +1578,27 @@ class OpenPortePlugin
     return apply_filters_deprecated('altcha_widget_attrs', array($attrs, $mode, $language, $name), '1.27.0', 'openporte_widget_attrs');
   }
 
+  /**
+   * Build the widget HTML: the <altcha-widget> element and the message for
+   * visitors without JavaScript, optionally in a wrapper div.
+   *
+   * The message is a div with the `hidden` attribute, not a <noscript>: since
+   * WordPress 7.2, wp_kses() drops a <noscript> and everything after it
+   * (#165), and every call site runs this HTML through wp_kses(). The
+   * `noscript` style that openporte_print_noscript_style() puts in the page
+   * head reveals it when scripting is disabled. Not an inline
+   * `style="display:none"`: wp_kses() strips `display` before WordPress 7.0.
+   *
+   * @since 1.26.3
+   * @since 1.30.4 The no-JavaScript message is a `hidden` `openporte-noscript` div
+   *               instead of a <noscript> with an `altcha-no-javascript` div.
+   *
+   * @param mixed       $mode     Integration mode, passed through to the filters.
+   * @param bool        $wrap     Whether to wrap the widget in `div.altcha-widget-wrap`.
+   * @param string|null $language Locale for the widget strings; null for the site locale.
+   * @param string|null $name     Name of the widget's hidden field; null for the default.
+   * @return string Widget HTML, after the `openporte_widget_html` filter.
+   */
   public function render_widget($mode, $wrap = false, $language = null, $name = null)
   {
     openporte_enqueue_scripts();
@@ -1591,10 +1614,9 @@ class OpenPortePlugin
       "<altcha-widget "
       . $attributes
       . "></altcha-widget>"
-      . "<noscript>"
-      /* translators: Displayed inside a <noscript> block when the visitor's browser has JavaScript disabled; the ALTCHA widget cannot function without it. */
-      . "<div class=\"altcha-no-javascript\">" . esc_html__('This form requires JavaScript!', 'openporte') . "</div>"
-      . "</noscript>";
+      // Hidden unless scripting is disabled; see openporte_print_noscript_style().
+      /* translators: Shown only when the visitor's browser has JavaScript disabled; the ALTCHA widget cannot function without it. */
+      . "<div class=\"openporte-noscript\" hidden>" . esc_html__('This form requires JavaScript!', 'openporte') . "</div>";
     if ($wrap) {
       $html = '<div class="altcha-widget-wrap">' . $html . '</div>';
     }

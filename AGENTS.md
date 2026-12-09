@@ -224,6 +224,22 @@ host fills in visitor values: a CF7 form-tag, or the scoped expander on
 (`docs/adr/0001-scoped-shortcode-expansion-in-form-integrations.md`).
 `do_shortcode` on content the admin wrote, such as post content, is fine.
 
+**WP 7.2+ `wp_kses()` drops `<noscript>` and everything after it.**
+Since WordPress 7.2, `wp_kses()` (and `wp_kses_post()`) stops at the first
+`<noscript>` opener and returns only what came before, even when `noscript` is
+allowed. This is deliberate in core (`wp-includes/kses.php`: "Rely on trusted
+inputs for producing the appropriate NOSCRIPT content"). Up to 1.30.3 the widget
+carried a `<noscript>`: on 7.2 its message and the wrapper's `</div>` vanished,
+and on the WooCommerce classic checkout the open `div` pulled the checkout form
+into the hidden login form (#165). Never put a `<noscript>` (or anything else
+core treats as special: `script`, `style`, `textarea`, `title`, `iframe`,
+`template`) in markup that goes through `wp_kses()`. The no-JavaScript message
+is now `div.openporte-noscript[hidden]`, revealed by the
+`<noscript><style>` that `openporte_print_noscript_style()` prints, outside
+`wp_kses()`, on `wp_head` and `login_head`. Use the `hidden` attribute, not
+`style="display:none"`: `wp_kses()` strips `display` before WordPress 7.0. The
+unit shim's `wp_kses()` reproduces the 7.2 cut (`NoscriptMessageTest`).
+
 **`integrations/coblocks.php` — intentional reCAPTCHA spoof.**
 CoBlocks has no extension API, so the integration fakes a reCAPTCHA token and intercepts
 the outbound HTTP verification call via `pre_http_request`. This is deliberate. The
