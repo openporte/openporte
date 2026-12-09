@@ -37,14 +37,26 @@ function parseArchive(archive) {
   };
 }
 
+// Check readme.txt and versions.json agree before any network call, so a
+// stale pin fails with its own cause rather than as a discovery error.
+export function validateBaseline({ readme, pins }) {
+  const declared = readme.match(/^Tested up to:[ \t]*(\d+\.\d+)[ \t]*\r?$/mi)?.[1];
+  if (!declared) {
+    throw new Error('Invalid baseline: readme.txt has no major.minor "Tested up to" header.');
+  }
+  if (!STABLE.test(pins.wordpress) || series(pins.wordpress) !== declared) {
+    throw new Error(`Invalid baseline: readme.txt declares "Tested up to: ${declared}" but tests/compatibility/versions.json pins WordPress ${pins.wordpress}. Update both in the same commit.`);
+  }
+  if (!PLUGIN_VERSION.test(pins.cf7) || !PHP_SERIES.test(pins.php)) {
+    throw new Error('Invalid baseline: versions.json needs a stable CF7 version and a PHP major.minor series.');
+  }
+  return declared;
+}
+
 export function resolveTargets({
   readme, pins, archive, event, source, latestCf7, publishedOpenPorte, wordpressOverride, cf7Override,
 }) {
-  const declared = readme.match(/^Tested up to:[ \t]*(\d+\.\d+)[ \t]*\r?$/mi)?.[1];
-  if (!declared || !STABLE.test(pins.wordpress) || series(pins.wordpress) !== declared
-    || !PLUGIN_VERSION.test(pins.cf7) || !PHP_SERIES.test(pins.php)) {
-    throw new Error('Invalid baseline. Use a WordPress stable version in the Tested up to series, a stable CF7 version, and a PHP series.');
-  }
+  const declared = validateBaseline({ readme, pins });
 
   const pullRequest = event === 'pull_request';
   const checkout = pullRequest || source === 'main';
@@ -112,6 +124,7 @@ async function pluginVersion(slug) {
 async function main() {
   const readme = await readFile(new URL('../../readme.txt', import.meta.url), 'utf8');
   const pins = JSON.parse(await readFile(new URL('./versions.json', import.meta.url), 'utf8'));
+  validateBaseline({ readme, pins });
   const event = process.env.GITHUB_EVENT_NAME || 'pull_request';
   const manual = event === 'workflow_dispatch';
   const source = manual ? process.env.OP_SOURCE : 'published';

@@ -12,6 +12,14 @@ The pre-release advisory job reports its own outcome. If WordPress.org
 publishes a new final release, the daily workflow exercises that version as
 stable as well as the latest patch of the series declared in `readme.txt`.
 
+GitHub schedules have two behaviours the monitoring below depends on:
+
+- In a public repository, GitHub disables scheduled workflows after 60 days
+  without repository activity. Re-enable the workflow under **Actions →
+  OpenPorte compatibility**.
+- Failure notifications for scheduled runs go only to the user who last
+  changed the `cron` line or re-enabled the workflow, not to every maintainer.
+
 ## Manual runs and evidence
 
 Use **Actions → OpenPorte compatibility → Run workflow** on `main`. Choose

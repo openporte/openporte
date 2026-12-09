@@ -102,7 +102,10 @@ memory or docs — audit the source. Two ways:
 ## Verification protocol
 
 For GitHub Actions compatibility checks, version pins, and release evidence,
-see `tests/compatibility/README.md`. Run the relevant suites locally, cheapest first:
+see `tests/compatibility/README.md`. When you change `Tested up to:` in `readme.txt`,
+update the WordPress pin in `tests/compatibility/versions.json` to a patch of that
+series **in the same commit**: otherwise version selection fails with
+`Invalid baseline` and blocks every PR. Run the relevant suites locally, cheapest first:
 
 - **PHPUnit** (`tests/phpunit/`, `npm run test:unit`) — seconds, no WordPress and
 no Docker: it runs against a small WordPress stand-in (`tests/phpunit/wp-shim.php`).

@@ -34,7 +34,8 @@ for (const driver of drivers) {
       for (const floating of FLOATING_MODES) {
         const label = `auto=${auto || 'disabled'} floating=${floating ? 'on' : 'off'}`;
 
-        const tag = !auto && !floating ? '@compatibility' : [];
+        // Covers the manual checkbox and, with floating on, the implied onsubmit replay.
+        const tag = !auto ? '@compatibility' : [];
         test(`accepts a solved submission (${label})`, { tag }, async ({ page }) => {
           applyCombo({ auto, floating });
           driver.reset?.(ctx);

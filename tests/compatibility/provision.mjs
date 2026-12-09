@@ -53,7 +53,13 @@ async function provision() {
     wp(['plugin', 'install', `https://downloads.wordpress.org/plugin/openporte.${target.openporte}.zip`, '--activate']);
   }
   wp(['plugin', 'install', `https://downloads.wordpress.org/plugin/contact-form-7.${target.cf7}.zip`, '--activate']);
-  const installed = JSON.parse(wp(['eval-file', 'wp-content/openporte-tests/setup.php', '--quiet'], true));
+  // WP-CLI on new PHP versions can print notices to stdout: parse only the last JSON line.
+  const output = wp(['eval-file', 'wp-content/openporte-tests/setup.php', '--quiet'], true);
+  const json = output.trim().split('\n').findLast((line) => line.startsWith('{'));
+  if (!json) {
+    throw new Error(`The fixture printed no version report: ${output}`);
+  }
+  const installed = JSON.parse(json);
   const webPhp = wpEnv(['run', 'wordpress', '--', 'php', '-r', 'echo PHP_VERSION;'], true).trim();
   const expectedHash = checkout
     ? createHash('sha256').update(await readFile(new URL('../../openporte.php', import.meta.url))).digest('hex')
@@ -64,7 +70,11 @@ async function provision() {
     || (checkout ? installed.entryHash !== expectedHash : installed.openporte !== target.openporte)) {
     throw new Error(`Loaded stack does not match the requested target. Requested ${JSON.stringify(target)}, loaded ${JSON.stringify({ ...installed, webPhp })}.`);
   }
-  const description = checkout ? `checkout ${process.env.GITHUB_SHA || 'local'}` : 'WordPress.org package';
+  // On pull_request, GITHUB_SHA is the temporary merge commit: record the PR head too.
+  const revision = process.env.OP_HEAD_SHA
+    ? `PR head ${process.env.OP_HEAD_SHA}, merged into ${process.env.GITHUB_SHA}`
+    : process.env.GITHUB_SHA || 'local';
+  const description = checkout ? `checkout ${revision}` : 'WordPress.org package';
   const summary = [
     '## Installed stack',
     '',

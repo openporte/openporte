@@ -41,8 +41,9 @@ unreleased WordPress series when one is available. The comparison uses the
 same PHP and Contact Form 7 versions as the stable check. A stable failure
 blocks a pull request or requires urgent attention on the schedule. A failure
 specific to a beta or release candidate goes to the maintainer for assessment.
-Update the pins when the baseline changes and update `Tested up to` when the
-declared series advances. [Release acceptance records](acceptance/) capture
+Update the pins when the baseline changes. When the declared series advances,
+update `Tested up to` and the WordPress pin in the same commit: version
+selection rejects a pin outside the declared series. [Release acceptance records](acceptance/) capture
 the exact installed versions and results for each release, including releases
 that reuse the same baseline. See the [compatibility test instructions](../tests/compatibility/)
 for manual runs and monitoring.

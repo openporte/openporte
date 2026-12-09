@@ -186,8 +186,9 @@ period. Reference issues in the body footer — `Fixes #123` to auto-close on me
 `Refs #123` for context.
 
 Before opening a PR, run the checks above and the verification protocol in
-[`AGENTS.md`](AGENTS.md). GitHub Actions runs PHPUnit and the admin settings
-and Contact Form 7 browser checks. See the [compatibility test instructions](tests/compatibility/)
+[`AGENTS.md`](AGENTS.md). GitHub Actions runs PHPCS, PHPStan, PHPMD, PHPUnit and
+a small browser smoke set (the settings page and Contact Form 7). It does not
+replace the bench. See the [compatibility test instructions](tests/compatibility/)
 for version selection. Run `npm run test:unit` locally and exercise relevant
 browser E2E cases in [`tests/e2e/`](tests/e2e/) against the `wp-env` bench.
 Check changed PHP with `php -l`, review the bench PHP logs, and complete the

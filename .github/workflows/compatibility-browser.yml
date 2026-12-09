@@ -57,6 +57,8 @@ jobs:
         id: provision
         env:
           OP_TARGET: ${{ inputs.target }}
+          # Empty on schedule and manual runs; a called workflow sees the caller's event.
+          OP_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           export WP_ENV_HOME="$RUNNER_TEMP/openporte-wp-env"
           echo "WP_ENV_HOME=$WP_ENV_HOME" >> "$GITHUB_ENV"
@@ -86,6 +88,14 @@ jobs:
           bash tests/compatibility/wp-env.sh logs --watch=false > tests/compatibility/.run/wp-env.log 2>&1 || true
           bash tests/compatibility/wp-env.sh run cli -- cat wp-content/debug.log > tests/compatibility/.run/php.log 2>&1 || true
           cat tests/compatibility/.run/php.log
+
+      # WP-CLI itself logs deprecations on new PHP; only OpenPorte's own entries matter here.
+      - name: Check the PHP log for OpenPorte entries
+        if: always() && steps.provision.outcome == 'success'
+        run: |
+          if grep -F '/wp-content/plugins/openporte/' tests/compatibility/.run/php.log; then
+            echo '::warning::OpenPorte wrote to the PHP log. See the lines above.'
+          fi
 
       - name: Upload diagnostics
         if: failure() && inputs.target != 'null'

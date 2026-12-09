@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolveTargets } from './resolve-versions.mjs';
+import { resolveTargets, validateBaseline } from './resolve-versions.mjs';
 
 const readme = '=== OpenPorte ===\nTested up to: 7.1\n';
 const pins = { wordpress: '7.1.5', php: '8.5', cf7: '6.2.6' };
@@ -63,4 +63,17 @@ test('a malformed source is distinguishable from an archive with no active candi
   assert.equal(resolveTargets({ ...pr, archive: archive('7.1.5', '7.1-RC5') }).prerelease, null);
   const stableOnly = resolveTargets(pr);
   assert.equal(stableOnly.stable[0].wordpress, '7.1.5');
+});
+
+test('manual overrides and the baseline are validated before anything runs', () => {
+  const manual = { readme, pins, event: 'workflow_dispatch', source: 'main', cf7Override: '6.2.6' };
+  assert.throws(() => resolveTargets({ ...manual, wordpressOverride: '7.2-rc1' }), /exact WordPress/);
+  assert.throws(() => resolveTargets({ ...manual, wordpressOverride: '7.2', cf7Override: '6.2.6 --force' }), /Contact Form 7/);
+  assert.throws(() => resolveTargets({ ...manual, pins: { ...pins, wordpress: '7.2.1' }, wordpressOverride: '7.1.5' }), /Invalid baseline/);
+});
+
+test('a Tested up to bump without a new pin names both files', () => {
+  const bumped = '=== OpenPorte ===\nTested up to: 7.2\n';
+  assert.throws(() => validateBaseline({ readme: bumped, pins }), /Tested up to: 7\.2.*WordPress 7\.1\.5.*same commit/);
+  assert.equal(validateBaseline({ readme: bumped, pins: { ...pins, wordpress: '7.2' } }), '7.2');
 });

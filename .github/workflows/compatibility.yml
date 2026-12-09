@@ -22,6 +22,11 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded runs of the same PR; scheduled and manual runs get one group per run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   unit:
     name: OpenPorte unit tests
@@ -106,6 +111,7 @@ jobs:
   prerelease:
     name: Pre-release advisory
     needs: targets
+    # Skip only a manual run that pinned a stable WordPress: there is no pre-release to check.
     if: github.event_name != 'workflow_dispatch' || inputs.wordpress == '' || needs.targets.outputs.prerelease != 'null'
     uses: ./.github/workflows/compatibility-browser.yml
     with:
