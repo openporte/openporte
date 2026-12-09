@@ -26,6 +26,25 @@ in sync with them.
   a Plugin Check requirement)
 - PHP: 8.5
 
+The compatibility testing pilot uses this WordPress series and PHP version for
+the stable checks. A pull request uses a pinned WordPress patch and Contact
+Form 7 release. Scheduled checks use the latest patch in the declared
+WordPress series, the latest stable Contact Form 7, and the latest OpenPorte
+package published on WordPress.org. When WordPress publishes a newer stable
+series, the schedule also checks it while the pull request baseline awaits a
+reviewed update.
+
+Both runs check the newest published beta or release candidate for a newer,
+unreleased WordPress series when one is available. The comparison uses the
+same PHP and Contact Form 7 versions as the stable check. A stable failure
+blocks a pull request or requires urgent attention on the schedule. A failure
+specific to a beta or release candidate goes to the maintainer for assessment.
+The pilot will store the PR pins in a dedicated JSON file. Update those pins
+when the baseline changes and update `Tested up to` when the declared series
+advances. Release acceptance records capture the exact installed versions and
+results for every release, including releases that reuse the same baseline.
+See [release acceptance records](acceptance/).
+
 #### Compatibility Notes
 
 - The floor is **PHP 8.0**: `core.php`'s `generate_challenge()` originally used
