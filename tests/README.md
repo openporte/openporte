@@ -154,6 +154,22 @@ The WordPress.org zip is the same build as the one attached to the GitHub
 release, so neither a checkout of the old tag nor a local `wp dist-archive` is
 needed.
 
+**Never run `wp plugin install --force openporte` or `wp plugin update
+openporte` on the bench.** The mapped `openporte/` folder is the bench's whole
+project folder on the remote host: WordPress empties it before failing on the
+mount point, which takes `.wp-env.json`, `.wpenvrc` and `wp-env.sh` with it.
+Your local tree is not touched, and `./wp-env.sh start` restores the remote
+copy from it.
+
+**To run WordPress's real upgrader instead** (as checked for 1.30.3): on the
+remote copy only, drop `mappings` from `.wp-env.json` and set `"plugins": []`,
+then `source ./.wpenvrc && wp-env start` and `wp-env reset all` over SSH. The
+site then has no OpenPorte, so `wp plugin install openporte --version=X.Y.Z`
+installs the old release into a plain folder and `wp plugin update openporte
+--version=X.Y.Z` upgrades it. Keep the `--version`: during WordPress.org's
+6-hour hold after a release, a bare `wp plugin update` finds no update. A
+plain `./wp-env.sh start` afterwards restores the mapping.
+
 ## The ALTCHA → OpenPorte migration test
 
 > **Activate ALTCHA (v1, v2, or v3) and OpenPorte one at a time, never together** — both

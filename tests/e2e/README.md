@@ -317,6 +317,15 @@ receive.
   quickly") — every submission here comes from one browser IP, so the
   comment drivers purge the fixture post's comments before each test
   (`driver.reset()`).
+- **Playwright 1.61.1 stalls on a repeated comment submission**: after the
+  core comment form has been submitted once, the next click on `#submit` in
+  the same tab never passes Playwright's actionability check, so the three
+  comment replay tests in `replay-limit.spec.js` time out (seen on WP 7.2,
+  2026-12-09). Playwright 1.65.1 passes the same tests. Use Playwright 1.65 or
+  later. A plain `npm install` keeps the version recorded in the local,
+  git-ignored `package-lock.json`, so update it explicitly
+  (`npm install @playwright/test@<version>`, then `npx playwright install
+  chromium`).
 - **CF7 acceptance** treats `data-status="failed"` as captcha-accepted: on a
   bench with no mailer the mail send fails *after* the spam check. `spam` is
   the captcha-rejected status. All four visible fields must be filled — the

@@ -310,7 +310,16 @@ nothing but an `OK` line; if it lists files, clean them up (or extend
 - Confirm the new version appears on the
   [WordPress.org plugin page](https://wordpress.org/plugins/openporte/) and that
   the deploy workflow run succeeded.
-- Verify a clean install/upgrade from the published package on a fresh bench.
+- **Sites are offered the update about 6 hours later.** WordPress.org holds
+  plugin updates back so moderators and security scanners can review them:
+  the plugin page, the info API and the zip show the new version at once, but
+  the update-check API keeps answering the previous version until the hold
+  ends. That is expected, not a failed deploy. For a security release that
+  must reach sites sooner, contact plugins@wordpress.org. Plan the hold into
+  a coordinated disclosure: the advisory is public for those hours before
+  automatic updates arrive.
+- Verify a clean install/upgrade from the published package on a fresh bench
+  (`tests/README.md` § "Simulating a plugin update from an older release").
 - If a widget upgrade shipped, re-check the "Last verified MIT upstream" note is
   recorded.
 
