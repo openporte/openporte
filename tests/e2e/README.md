@@ -150,9 +150,14 @@ docs/maintenance-testing.md to have an overview of the testing approach.
 
 ```sh
 cd tests/e2e
-npm install
+npm ci
 npx playwright install chromium
 ```
+
+`npm ci` installs the exact Playwright version recorded in the committed
+`package-lock.json`. To move to a newer one, run `npm install
+@playwright/test@<version>` and commit both `package.json` and
+`package-lock.json`.
 
 ## Running
 
@@ -321,11 +326,11 @@ receive.
   core comment form has been submitted once, the next click on `#submit` in
   the same tab never passes Playwright's actionability check, so the three
   comment replay tests in `replay-limit.spec.js` time out (seen on WP 7.2,
-  2026-12-09). Playwright 1.65.1 passes the same tests. Use Playwright 1.65 or
-  later. A plain `npm install` keeps the version recorded in the local,
-  git-ignored `package-lock.json`, so update it explicitly
-  (`npm install @playwright/test@<version>`, then `npx playwright install
-  chromium`).
+  2026-12-09). Playwright 1.65.1 passes the same tests, so `package.json`
+  requires `^1.65.1` and the committed lockfile pins it. An older
+  `node_modules/` left over from before the lockfile was committed still
+  holds the old version: rerun `npm ci`, then `npx playwright install
+  chromium`.
 - **CF7 acceptance** treats `data-status="failed"` as captcha-accepted: on a
   bench with no mailer the mail send fails *after* the spam check. `spam` is
   the captcha-rejected status. All four visible fields must be filled — the
