@@ -175,10 +175,10 @@ path from ALTCHA Spam Protection plugin.
 ```
 
 If you need a specific environment, you can replace the last command by (example
-using WordPress 7.1 and PHP 8.5):
+using WordPress 7.2 and PHP 8.5):
 
 ```console
-./wp-env.sh -p "8.5" -w "7.1" -v start
+./wp-env.sh -p "8.5" -w "7.2" -v start
 ```
 
 And if you need to have OpenPorte activated, you can do it in the Admin interface
@@ -212,7 +212,7 @@ rename breaks those links (it happened with the 1.29.0 record during 1.30.0).
 2. **Upgrade scenario (d).** Exercise the ALTCHA → OpenPorte migration and the
    legacy-value graceful degradation (see `tests/README.md`).
 3. **Compatibility matrix (e).** Spot-check the supported PHP/WordPress floor and
-   ceiling (currently **PHP 8.0 / WP 5.6** up to **PHP 8.5 / WP 7.1** — see
+   ceiling (currently **PHP 8.0 / WP 5.6** up to **PHP 8.5 / WP 7.2** — see
    `docs/maintenance-testing.md`).
 4. **Per-release feature checks.** The remaining lettered sections of the
    acceptance record cover what this release added, plus the previous release's

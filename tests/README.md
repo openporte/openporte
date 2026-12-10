@@ -70,7 +70,7 @@ every other subcommand (`logs`, `stop`, `run`, `status`, …) skips it, so
 | Goal | Command |
 |---|---|
 | Clean baseline / switching between floor and ceiling versions | `./wp-env.sh cleanup` |
-| Deploy or update the environment to specific versions | `./wp-env.sh -p "8.5" -w "7.1" -v start --update` |
+| Deploy or update the environment to specific versions | `./wp-env.sh -p "8.5" -w "7.2" -v start --update` |
 | Upgrade `@wordpress/env` on the remote (as `REMOTE_USER`, not your own SSH account) | `./wp-env.sh update` |
 | Check the plugin against Plugin Check | `./wp-env.sh plugin-check openporte` |
 | Tail logs, filtered to the interesting ones | `./wp-env.sh logs --watch false \| egrep -iwv "200\|302\|304\|403"` |
@@ -139,11 +139,19 @@ folder, with a `wp eval-file` snippet (see above):
 1. Deactivate `openporte` and, for a clean start, delete its `openporte_*`
    options.
 2. `download_url('https://downloads.wordpress.org/plugin/openporte.1.29.1.zip')`,
-   `unzip_file()` it into a temporary directory, and move its `openporte/`
-   folder to `wp-content/plugins/openporte-1291/`. Never install it into
-   `openporte/`: that folder is the working tree.
+   `unzip_file()` it into a staging folder **inside** `wp-content/plugins/`
+   (e.g. `op-stage/`), and rename its `openporte/` folder to
+   `wp-content/plugins/openporte-1291/`. Do not unzip to `get_temp_dir()`:
+   `/tmp` and the plugins folder are different filesystems in the container,
+   so `rename()` fails ("Cross-device link") with only a warning in
+   `debug.log`. Never install it into `openporte/`: that folder is the
+   working tree.
 3. Activate `openporte-1291/openporte.php` and set up the scenario (settings,
-   options) on the old version.
+   options) on the old version. If `activate_plugin()` answers "Plugin file
+   does not exist", check that the folder really exists (the failed rename
+   above shows the same error). When activating in the same `eval-file` that
+   created the folder, call `wp_cache_delete('plugins', 'plugins')` first, as
+   a precaution against a plugin list read earlier in that request.
 4. Simulate the update: rewrite `active_plugins`, replacing
    `openporte-1291/openporte.php` with `openporte/openporte.php`, through
    `update_option()`. No activation hook runs, exactly as with a real update;
