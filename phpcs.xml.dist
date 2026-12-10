@@ -16,6 +16,11 @@
 	<exclude-pattern>/tests/*</exclude-pattern>
 	<exclude-pattern>/local/*</exclude-pattern>
 	<exclude-pattern>*/languages/*</exclude-pattern>
+	<!-- Claude Code's local state, including agent worktrees (full checkouts of
+	     the repo) that would otherwise be reported once per worktree. Relative
+	     on purpose: a default (absolute-path) pattern would also match every
+	     file when phpcs runs inside a worktree, and silently scan nothing. -->
+	<exclude-pattern type="relative">^\.claude/</exclude-pattern>
 	<!-- Vendored MIT widget: never ours to lint or modify. -->
 	<exclude-pattern>*/public/altcha.min.js</exclude-pattern>
 
