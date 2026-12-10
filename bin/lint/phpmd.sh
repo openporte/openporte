@@ -21,9 +21,18 @@ FORMAT="${1:-text}"
 REPORTFILE="${2:-}"
 
 # Everything that is not plugin source. Mirrors the exclusions in
-# phpcs.xml.dist, plus .claude/worktrees — agent worktrees hold full checkouts
-# of the repo and would otherwise be reported once per worktree.
-EXCLUDE='*vendor/*,*node_modules/*,*tests/*,*local/*,*.claude/*'
+# phpcs.xml.dist, including .claude/ — agent worktrees hold full checkouts of
+# the repo and would otherwise be reported once per worktree.
+#
+# Write each entry as /dir/ with no wildcard. PDepend (which applies PHPMD's
+# --exclude) tests every pattern twice: unanchored against the path relative
+# to the scanned directory, and anchored with ^ against the absolute path. A
+# leading * makes the absolute test match whenever the directory name appears
+# anywhere above the checkout: run inside .claude/worktrees/<name>/, the old
+# '*.claude/*' excluded every file and PHPMD reported nothing. '/.claude/'
+# only matches the relative path, and can never match from ^ on an absolute
+# path.
+EXCLUDE='/vendor/,/node_modules/,/tests/,/local/,/.claude/'
 
 # PHPMD 2.15 is not deprecation-clean on PHP 8.4+; its own notices would
 # otherwise bury the report. Scoped to this invocation, not the project.
