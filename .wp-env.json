@@ -13,7 +13,8 @@
 		"WP_SITEURL": "http://localhost:8888",
         "WP_HOME": "http://localhost:8888",
 		"WP_DEBUG_DISPLAY": false,
-		"WP_DEBUG_LOG": true
+		"WP_DEBUG_LOG": true,
+		"WP_MEMORY_LIMIT": "512M"
 	},
 	"lifecycleScripts": {
         "afterStart": "bash ./tests/bin/wp-init.sh"
