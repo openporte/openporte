@@ -61,10 +61,11 @@ GPL project has been removed from GitHub by its original author — there is no 
 upstream to reference or merge from. **We are the canonical source.** Style and
 structure decisions are ours alone. License: GPLv2 or later.
 
-Pure PHP WordPress plugin at runtime — no build step is required to run it. There is no
-CI, but there are two automated suites you can run yourself: a PHPUnit unit suite
-(`tests/phpunit/`, `npm run test:unit`) and a Playwright browser suite (`tests/e2e/`,
-against the wp-env bench). Composer (dev-only: `phpcs`/`phpmd`/`phpstan`/`phpunit`) and
+Pure PHP WordPress plugin at runtime — no build step is required to run it. CI is
+basic: GitHub Actions run the three static analysers (PHPCS, PHPMD, PHPStan) on pushes
+and pull requests to `main`. The two automated test suites are not in CI; run them
+yourself: a PHPUnit unit suite (`tests/phpunit/`, `npm run test:unit`) and a Playwright
+browser suite (`tests/e2e/`, against the wp-env bench). Composer (dev-only: `phpcs`/`phpmd`/`phpstan`/`phpunit`) and
 npm (`bin/release/*.sh` release-prep scripts, see `docs/release-preparation.md`) are dev
 tooling, not shipped — both are excluded via `.distignore`.
 
@@ -100,7 +101,8 @@ memory or docs — audit the source. Two ways:
 
 ## Verification protocol
 
-There is no CI. Two suites are run by hand, cheapest first:
+CI runs only the static analysers (`.github/workflows/`). The two test suites are run
+by hand, cheapest first:
 
 - **PHPUnit** (`tests/phpunit/`, `npm run test:unit`) — seconds, no WordPress and
 no Docker: it runs against a small WordPress stand-in (`tests/phpunit/wp-shim.php`).
