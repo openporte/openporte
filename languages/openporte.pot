@@ -2,20 +2,21 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: OpenPorte Spam Protection 1.30.2\n"
+"Project-Id-Version: OpenPorte Spam Protection 1.30.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/openporte\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-08T22:51:10+00:00\n"
+"POT-Creation-Date: 2026-11-28T18:36:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: openporte\n"
 
 #. Plugin Name of the plugin
 #: openporte.php
+#: admin/healthcheck.php:264
 #: includes/admin.php:16
 msgid "OpenPorte Spam Protection"
 msgstr ""
@@ -40,24 +41,24 @@ msgstr ""
 msgid "https://github.com/openporte/openporte/graphs/contributors"
 msgstr ""
 
-#: admin/healthcheck.php:93
+#: admin/healthcheck.php:94
 msgid "OpenPorte endpoint check:"
 msgstr ""
 
-#: admin/healthcheck.php:121
+#: admin/healthcheck.php:122
 msgid "OpenPorte Expiration:"
 msgstr ""
 
-#: admin/healthcheck.php:125
+#: admin/healthcheck.php:126
 msgid "OpenPorte replay protection:"
 msgstr ""
 
-#: admin/healthcheck.php:153
+#: admin/healthcheck.php:154
 msgid "Expiration is set to 0, so a solved challenge never expires and only Replay limit bounds how often it can be resubmitted. This is strongly discouraged and is being evaluated for deprecation — set an expiry of 60 seconds or more."
 msgstr ""
 
 #. translators: %d is the configured Expiration value, in seconds
-#: admin/healthcheck.php:161
+#: admin/healthcheck.php:162
 #, php-format
 msgid "Expiration is set to %d seconds, which can elapse before a slow device finishes solving the challenge and turn legitimate submissions into failures. Values below 60 seconds are being evaluated for deprecation."
 msgstr ""
@@ -72,87 +73,96 @@ msgstr ""
 msgid "Replay limit is 0, so replay protection is off: a solved challenge is accepted for as long as it stays valid, however many times it is submitted. This is the behaviour of releases before 1.29.0."
 msgstr ""
 
-#. translators: %1$d is the configured Replay limit, %2$s names where the counter is stored
-#: admin/healthcheck.php:211
+#. translators: %1$d is the configured Replay limit, %2$s names where the counter is stored.
+#: admin/healthcheck.php:209
 #, php-format
 msgid "Each solved challenge is accepted %1$d time, counted in %2$s."
 msgid_plural "Each solved challenge is accepted up to %1$d times, counted in %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/healthcheck.php:219
+#: admin/healthcheck.php:217
 msgid "the persistent object cache"
 msgstr ""
 
-#: admin/healthcheck.php:220
+#: admin/healthcheck.php:218
 msgid "the database"
 msgstr ""
 
-#: admin/healthcheck.php:238
+#: admin/healthcheck.php:249
+msgid "APCu stores the replay counter on this server. If your site uses multiple web servers, each server enforces its own replay limit."
+msgstr ""
+
+#: admin/healthcheck.php:267
+#: includes/settings.php:510
+msgid "Replay limit"
+msgstr ""
+
+#: admin/healthcheck.php:289
 msgid "API mode is Custom but no Challenge URL is configured."
 msgstr ""
 
 #. translators: %s is the connection error message
-#: admin/healthcheck.php:280
+#: admin/healthcheck.php:331
 #, php-format
 msgid "The Challenge URL is unreachable: %s"
 msgstr ""
 
 #. translators: %d is the HTTP status code returned by the backend
-#: admin/healthcheck.php:291
+#: admin/healthcheck.php:342
 #, php-format
 msgid "The Challenge URL responded with HTTP %d instead of a challenge. Check the URL (including any apiKey parameter) and the backend's domain/origin restrictions."
 msgstr ""
 
-#: admin/healthcheck.php:301
+#: admin/healthcheck.php:352
 msgid "The Challenge URL did not return an ALTCHA challenge (JSON with algorithm, challenge, salt and signature fields expected)."
 msgstr ""
 
 #. translators: %s is the algorithm name reported by the backend
-#: admin/healthcheck.php:310
+#: admin/healthcheck.php:361
 #, php-format
 msgid "The backend issues challenges with the unsupported algorithm \"%s\"."
 msgstr ""
 
-#: admin/healthcheck.php:326
+#: admin/healthcheck.php:377
 msgid "The shared secret does not match the backend's HMAC secret — every form submission would fail verification. Copy the backend's HMAC secret into the Signing secret field."
 msgstr ""
 
 #. translators: %1$s is the algorithm used by the backend, %2$s the algorithm configured in OpenPorte
-#: admin/healthcheck.php:334
+#: admin/healthcheck.php:385
 #, php-format
 msgid "The backend issues %1$s challenges but the Algorithm setting is %2$s — form submissions would fail verification. Set Algorithm to %1$s."
 msgstr ""
 
-#: admin/healthcheck.php:348
+#: admin/healthcheck.php:399
 msgid "The backend issues challenges with no expiry (no future \"expires\" parameter in the salt), so a solved challenge never expires on its own and only Replay limit bounds how often it is accepted. Enable challenge expiry on the backend."
 msgstr ""
 
-#: admin/healthcheck.php:354
+#: admin/healthcheck.php:405
 msgid "The backend returned a challenge whose expiry is already in the past. Its clock may be wrong or it may be serving a cached challenge; correct that before using Custom mode."
 msgstr ""
 
-#: admin/healthcheck.php:362
+#: admin/healthcheck.php:413
 msgid "The backend issues challenges that expire more than a day from now, which OpenPorte refuses: every form submission would fail verification. Check that the backend sets \"expires\" in seconds, not milliseconds."
 msgstr ""
 
 #. translators: %s is the algorithm confirmed with the backend
-#: admin/healthcheck.php:367
+#: admin/healthcheck.php:418
 #, php-format
 msgid "The Challenge URL responds with a valid %s challenge and the shared secret matches."
 msgstr ""
 
 #. translators: %s is a duration such as "20 mins"
-#: admin/healthcheck.php:372
+#: admin/healthcheck.php:423
 #, php-format
 msgid "The backend expires its challenges after about %s."
 msgstr ""
 
-#: admin/healthcheck.php:378
+#: admin/healthcheck.php:429
 msgid "That is short enough to expire before a slow device finishes solving, which turns legitimate submissions into failures."
 msgstr ""
 
-#: admin/healthcheck.php:385
+#: admin/healthcheck.php:436
 msgid "The backend's challenge salts do not end with \"&\". Such challenges can be altered after solving so that they no longer expire (CVE-2025-68113). OpenPorte refuses the altered ones, but other software that checks this backend's challenges may not. Check the backend for an update."
 msgstr ""
 
@@ -505,10 +515,6 @@ msgstr ""
 msgid "Above 300 seconds the window in which a solved challenge can be replayed grows, though Replay limit still bounds how often one is accepted. Below 60 seconds a challenge can expire before a slow device finishes solving it, and 0 means it never expires at all — both are discouraged and are being evaluated for deprecation."
 msgstr ""
 
-#: includes/settings.php:510
-msgid "Replay limit"
-msgstr ""
-
 #: includes/settings.php:516
 msgid "How many times one solved challenge may be accepted. This applies in both API Modes."
 msgstr ""
@@ -784,7 +790,7 @@ msgstr ""
 
 #: integrations/forminator.php:34
 #: integrations/gravityforms/field.php:149
-#: integrations/html-forms.php:48
+#: integrations/html-forms.php:88
 #: integrations/woocommerce.php:43
 #: integrations/woocommerce.php:98
 #: integrations/woocommerce.php:192

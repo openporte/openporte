@@ -219,8 +219,12 @@ sanitizer has always used.
 ### Health check
 
 The settings page reports the configured limit, whether the counter is backed by
-the object cache or the database, and any fail-open episode in the last day. In
-Custom mode the endpoint probe additionally parses the served salt and warns when
+the object cache or the database, and any fail-open episode in the last day.
+When the active object-cache drop-in names APCu, the settings page and
+**Tools → Site Health → Info → OpenPorte Spam Protection** explain that each
+web server enforces its own replay limit.
+
+In Custom mode the endpoint probe additionally parses the served salt and warns when
 it carries no future `expires` (challenges that never time out) or one under a
 minute. That probe is the only place OpenPorte can see a misconfigured backend
 before visitors are affected.
