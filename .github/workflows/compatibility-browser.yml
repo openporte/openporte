@@ -50,7 +50,7 @@ jobs:
         working-directory: tests/e2e
         run: |
           npm ci
-          npx --no playwright install --with-deps chromium
+          npx --no playwright install chromium
 
       - name: Provision WordPress and verify installed versions
         if: inputs.target != 'null'
