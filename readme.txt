@@ -1,9 +1,9 @@
 === OpenPorte Spam Protection ===
 Tags: anti-spam, captcha, privacy, proof-of-work, self-hosted
-Stable tag: 1.30.3
+Stable tag: 1.30.4
 Requires at least: 5.6
 Requires PHP: 8.0
-Tested up to: 7.1
+Tested up to: 7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Contributors: huygens-25
@@ -81,6 +81,12 @@ Challenge verification is performed locally by OpenPorte using the configured sh
 OpenPorte does not support the former ALTCHA SaaS API Mode. Users who rely on ALTCHA Sentinel's advanced features should consider the official ALTCHA Spam Protection v2/v3 WordPress plugin instead.
 
 == Upgrade Notice ==
+
+= 1.30.4 =
+Compatible with WordPress 7.2: fixes the WooCommerce classic checkout form
+being hidden there, and the widget markup being cut short on every form. Custom
+CSS: the "This form requires JavaScript!" message now uses the class
+`openporte-noscript` instead of `altcha-no-javascript`.
 
 = 1.30.3 =
 Security release, update now (GHSA-hvr5-q69x-jp62): visitors could run any
@@ -378,6 +384,12 @@ All source code for the plugin, and the ALTCHA widget is available on GitHub. In
 5. Floating UI Captcha
 
 == Changelog ==
+
+= 1.30.4 =
+
+* Compatible with WordPress 7.2: the full test suite passes on WordPress 7.2 with PHP 8.5, and the plugin is now marked as tested up to 7.2.
+* Fixed the WooCommerce classic checkout form being hidden on WordPress 7.2 when the WooCommerce login protection is on. More generally, the widget markup was cut short on every form on WordPress 7.2.
+* The "This form requires JavaScript!" message now uses the CSS class `openporte-noscript` instead of `altcha-no-javascript`.
 
 = 1.30.3 =
 
