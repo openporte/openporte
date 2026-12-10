@@ -22,7 +22,7 @@ in sync with them.
 
 **✅ Latest tested**
 
-- WordPress: 7.1 (the `Tested up to` header is `7.1` — major.minor only,
+- WordPress: 7.2 (the `Tested up to` header is `7.2` — major.minor only,
   a Plugin Check requirement)
 - PHP: 8.5
 
@@ -44,10 +44,21 @@ in sync with them.
 | contact-form-7 | 5.4.2            | Verified, all tests passed |
 | formidable     | 6.25.1           | Not tested but load alright with OpenPorte activated |
 | forminator     | 1.33.0           | Not tested but load alright with OpenPorte activated |
-| html-forms     | latest (1.6.4)   | Not tested but load alright with OpenPorte activated |
-| woocommerce    | 6.2.3            | Verified, all tests passed |
+| html-forms     | 1.6.4            | Shortcode-injection tests pass (1.30.4). 1.7.2 also declares WP 4.6+, not tried |
+| woocommerce    | 6.2.3            | Verified. Its checkout block never renders on WP 5.6, so the block-checkout E2E test fails with or without OpenPorte (1.30.4) |
 | wpdiscuz       | none             | Tried several candidate, none work. Not testable with our minimum requirements #80 |
-| wpforms-lite   | latest (2.0.0.2) | Verified, all tests passed |
+| wpforms-lite   | 2.0.0.2          | Verified, all tests passed |
+
+  Pin these in `PLUGINS_SUITE` (`tests/bin/wp-init.sh`) for the floor run
+  only, then revert the edit.
+- On the floor, the widget's translations stay English: since 1.27.1
+  OpenPorte relies on just-in-time loading, and WP 5.6 never reads the
+  plugin's bundled `languages/` folder (WP 6.9 does). The `language:de_DE`
+  test of `shortcode-injection.spec.js` fails there for that reason.
+- A **WP 6.9 / PHP 8.2** bench needs two pins: Contact Form 7 6.2+ requires
+  WP 7.1 and PHP 8.3, and WooCommerce 11.1+ requires WP 7.0. Use
+  `contact-form-7 6.1.7` and `woocommerce 11.0.1`; the other plugins install
+  at their latest version. Checked for 1.30.4 (Dec. 2026).
 
 
 ## Testing
@@ -283,7 +294,7 @@ For comprehensive plugin testing, consider this matrix:
 |-------------|-------------------|-------|
 | 8.0 | 5.6 | Minimum supported floor |
 | 8.3 | 6.8 | Recommended baseline |
-| 8.5 | 7.1 | Latest tested (PHP + WP ceiling) |
+| 8.5 | 7.2 | Latest tested (PHP + WP ceiling) |
 | 8.4 | trunk | Bleeding-edge WordPress |
 
 Example test commands:
@@ -292,8 +303,8 @@ Example test commands:
 # Test the supported floor: PHP 8.0 with WP 5.6
 ./wp-env.sh -p 8.0 -w 5.6 start
 
-# Test the ceiling: PHP 8.5 with WP 7.1
-./wp-env.sh -p 8.5 -w 7.1 start
+# Test the ceiling: PHP 8.5 with WP 7.2
+./wp-env.sh -p 8.5 -w 7.2 start
 
 # Test against bleeding-edge WordPress
 ./wp-env.sh -p 8.4 -w WordPress/WordPress#trunk start
@@ -491,7 +502,7 @@ security issue is found in the widget, the policy is to upgrade to a fixed
 upstream release.
 
 **Integration testing after a re-vendor.** Run these (browser + `wp-env logs`),
-at least on the floor (PHP 8.0 / WP 5.6) and ceiling (PHP 8.5 / WP 7.1) benches:
+at least on the floor (PHP 8.0 / WP 5.6) and ceiling (PHP 8.5 / WP 7.2) benches:
 
 1. The widget renders on a protected form (the `[openporte]` shortcode on
    **Test Page**, plus at least one form integration such as Contact Form 7).
