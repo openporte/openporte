@@ -286,10 +286,12 @@ release), using the same `.distignore` filtering the deploy uses:
 wp dist-archive .
 ```
 
-It writes `../openporte.zip`, next to the repository, and stops at a prompt
-when that file already exists (the previous release's zip, normally). Answer
-yes to replace it: the published zip stays attached to its GitHub release, and
-checking out the tag rebuilds it.
+It writes `../openporte.zip`, next to the repository. **Delete the previous
+zip first:** when the file already exists, `wp dist-archive` asks to replace
+it but then updates it in place, so a file deleted from the tree since the last
+build stays in the zip (1.30.4 nearly shipped a stray `CLAUDE.md` and
+`error.log` this way). Deleting it is safe: the published zip stays attached to
+its GitHub release, and checking out the tag rebuilds it.
 
 Unlike the CI deploy above (which builds from a clean checkout), this command
 reads your local working tree, so anything sitting on disk that `.distignore`
@@ -301,9 +303,19 @@ anywhere, verify it:**
 ./tests/bin/check-dist.sh
 ```
 
-This flags any file in the archive that git doesn't track. It should print
-nothing but an `OK` line; if it lists files, clean them up (or extend
-`.distignore`) before uploading. Both commands together: `npm run release:dist`.
+This flags any file in the archive that git doesn't track. It checks
+`../openporte.zip` itself when that file exists, and only builds a throwaway
+archive when it does not, so run it after the build: before it, it would check
+the previous release's zip. It should print nothing but an `OK` line naming
+`../openporte.zip`; if it lists files, clean them up (or extend `.distignore`),
+delete the zip and build again before uploading. `npm run release:dist` does all
+three: it deletes the old zip (asking first), builds and checks.
+
+It also writes `../openporte.zip.sha256`, one SHA-256 per file in the zip. The
+zip's own checksum is useless for comparing builds: it stores each file's
+timestamp, so it changes on every build of the same tree. The per-file list
+stays the same, and checks a copy after `unzip openporte.zip` with
+`sha256sum -c openporte.zip.sha256`.
 
 ## Post-release
 
@@ -340,8 +352,7 @@ To ship a corrected asset on GitHub only (without redeploying to WordPress.org):
    release is clean. (This does not retroactively fix the published release.)
 2. **Rebuild and verify** the corrected zip from a clean tree:
    ```bash
-   wp dist-archive .
-   ./tests/bin/check-dist.sh   # must print only the OK line
+   npm run release:dist   # deletes the old zip, builds, checks: must print only the OK line
    ```
 3. **Tag a GitHub-only patch.** `N` starts at 1 (e.g. `v1.27.2.1` corrects
    `v1.27.2`). The `pre-push` hook blocks 4-part tags by design, so this

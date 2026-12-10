@@ -160,4 +160,3 @@ Tests **(a)**, **(b)** and **(c)** are our regression tests.
 
 1. [X] DIST_CHECK, deleted the local CLAUDE.md which is not yet in the
        `.distignore` list. The resulting zip for 1.30.4, is now clean.
-       SHA-256 `c0921ca0db75ac7c68ab82b2ed55360a3e15df838b2d71537c9c951301a22664`
