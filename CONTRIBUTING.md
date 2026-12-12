@@ -186,12 +186,13 @@ period. Reference issues in the body footer — `Fixes #123` to auto-close on me
 `Refs #123` for context.
 
 Before opening a PR, run the checks above and the verification protocol in
-[`AGENTS.md`](AGENTS.md). There is no CI test suite, but two suites are run by
-hand: `npm run test:unit` (PHPUnit, seconds, no WordPress or Docker needed) and
-the browser E2E suite in [`tests/e2e/`](tests/e2e/) against the `wp-env` bench.
-Neither replaces the bench — changes are still validated there (`php -l` on
-changed PHP, a clean `wp-env logs`, and the relevant acceptance steps under
-[`docs/acceptance/`](docs/acceptance/)).
+[`AGENTS.md`](AGENTS.md). GitHub Actions runs PHPCS, PHPStan, PHPMD, PHPUnit and
+a small browser smoke set (the settings page and Contact Form 7). It does not
+replace the bench. See the [compatibility test instructions](tests/compatibility/)
+for version selection. Run `npm run test:unit` locally and exercise relevant
+browser E2E cases in [`tests/e2e/`](tests/e2e/) against the `wp-env` bench.
+Check changed PHP with `php -l`, review the bench PHP logs, and complete the
+relevant [acceptance steps](docs/acceptance/).
 
 The PR template (`.github/PULL_REQUEST_TEMPLATE.md`) asks for two things every
 PR must settle **at review time**, not deferred to release prep: a "Docs

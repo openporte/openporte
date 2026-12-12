@@ -1,0 +1,119 @@
+name: OpenPorte compatibility
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+    inputs:
+      source:
+        description: OpenPorte to test
+        type: choice
+        options: [published, main]
+        default: published
+      wordpress:
+        description: Exact WordPress version override
+        type: string
+      cf7:
+        description: Exact Contact Form 7 version override
+        type: string
+
+permissions:
+  contents: read
+
+# Cancel superseded runs of the same PR; scheduled and manual runs get one group per run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: OpenPorte unit tests
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - run: node --test tests/compatibility/versions.test.mjs
+      - name: Read pinned PHP series
+        id: php
+        run: echo "version=$(node -p 'require("./tests/compatibility/versions.json").php')" >> "$GITHUB_OUTPUT"
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: ${{ steps.php.outputs.version }}
+          coverage: none
+          tools: composer
+      - run: composer install --prefer-dist --no-progress --no-interaction
+      - name: Run PHPUnit
+        run: |
+          printf 'Unit test runtime PHP %s\n' "$(php -r 'echo PHP_VERSION;')" >> "$GITHUB_STEP_SUMMARY"
+          npm run test:unit
+
+  targets:
+    name: Resolve compatibility versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      stable: ${{ steps.versions.outputs.stable }}
+      prerelease: ${{ steps.versions.outputs.prerelease }}
+      prerelease-error: ${{ steps.versions.outputs.prereleaseError }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Resolve versions
+        id: versions
+        env:
+          OP_SOURCE: ${{ inputs.source }}
+          OP_WORDPRESS: ${{ inputs.wordpress }}
+          OP_CF7: ${{ inputs.cf7 }}
+          OP_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: node tests/compatibility/resolve-versions.mjs
+
+  stable:
+    name: Stable
+    needs: targets
+    if: needs.targets.outputs.stable != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.targets.outputs.stable) }}
+    uses: ./.github/workflows/compatibility-browser.yml
+    with:
+      target: ${{ toJSON(matrix.target) }}
+
+  stable-status:
+    name: OpenPorte stable WordPress
+    needs: [targets, stable]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require stable checks
+        env:
+          RESOLUTION: ${{ needs.targets.result }}
+          BROWSER: ${{ needs.stable.result }}
+        run: |
+          if [[ "$RESOLUTION" != success || "$BROWSER" != success ]]; then
+            echo "::error::Stable compatibility required. Version selection: $RESOLUTION. Browser checks: $BROWSER."
+            exit 1
+          fi
+
+  prerelease:
+    name: Pre-release advisory
+    needs: targets
+    # Skip only a manual run that pinned a stable WordPress: there is no pre-release to check.
+    if: github.event_name != 'workflow_dispatch' || inputs.wordpress == '' || needs.targets.outputs.prerelease != 'null'
+    uses: ./.github/workflows/compatibility-browser.yml
+    with:
+      target: ${{ needs.targets.outputs.prerelease }}
+      discovery-error: ${{ needs.targets.outputs.prerelease-error == 'true' }}

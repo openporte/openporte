@@ -73,7 +73,11 @@ npm run release:version -- X.Y.Z
 ```
 
 If the WordPress "Tested up to" ceiling changed since the last release, update
-`Tested up to:` in both `readme.txt` and the plugin header too. This field
+`Tested up to:` in `readme.txt` (`openporte.php` has no such header). In the
+same commit, set `wordpress` in `tests/compatibility/versions.json` to a patch
+of the new series: the compatibility workflow rejects a pin outside the
+declared series with `Invalid baseline`, which fails the required
+`OpenPorte stable WordPress` check on every PR. The `Tested up to:` field
 must be **major.minor only** (e.g. `7.0`) — a patch-level value (`7.0.1`)
 fails Plugin Check's `invalid_tested_upto_minor` rule in Phase 5, even if
 that's the exact patch validated in CI. If the specific patch matters, note

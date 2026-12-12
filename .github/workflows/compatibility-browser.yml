@@ -1,0 +1,111 @@
+name: Compatibility browser checks
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: Resolved compatibility target as JSON
+        type: string
+        required: true
+      discovery-error:
+        description: Whether pre-release discovery failed
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: ${{ inputs.target == 'null' && 'Availability' || format('WordPress {0}', fromJSON(inputs.target).wordpress) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WP_BASE_URL: http://localhost:8888
+      WP_CLI_CMD: bash tests/compatibility/wp-env.sh run cli -- wp
+    steps:
+      - name: Report pre-release availability
+        if: inputs.target == 'null'
+        env:
+          DISCOVERY_ERROR: ${{ inputs.discovery-error }}
+        run: |
+          if [[ "$DISCOVERY_ERROR" == 'true' ]]; then
+            echo 'Pre-release discovery failed. See Resolve compatibility versions for details.' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo 'No eligible WordPress pre-release is currently published.' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.target != 'null'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: inputs.target != 'null'
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+      - name: Install browser test dependencies
+        if: inputs.target != 'null'
+        working-directory: tests/e2e
+        run: |
+          npm ci
+          npx --no playwright install chromium
+
+      - name: Provision WordPress and verify installed versions
+        if: inputs.target != 'null'
+        id: provision
+        env:
+          OP_TARGET: ${{ inputs.target }}
+          # Empty on schedule and manual runs; a called workflow sees the caller's event.
+          OP_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          export WP_ENV_HOME="$RUNNER_TEMP/openporte-wp-env"
+          echo "WP_ENV_HOME=$WP_ENV_HOME" >> "$GITHUB_ENV"
+          node tests/compatibility/provision.mjs
+
+      - name: Run admin settings and CF7 browser checks
+        if: inputs.target != 'null'
+        run: |
+          export PLAYWRIGHT_JSON_OUTPUT_FILE="$GITHUB_WORKSPACE/tests/compatibility/.run/browser.json"
+          npm --prefix tests/e2e run test:compatibility -- --reporter=list,json
+
+      - name: Record browser outcome
+        if: always() && inputs.target != 'null'
+        env:
+          PROVISION: ${{ steps.provision.outcome }}
+        run: |
+          if [[ "$PROVISION" != success ]]; then
+            echo 'Environment setup failed or was interrupted. Browser checks did not run.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            node tests/compatibility/report-browser.mjs
+          fi
+
+      - name: Collect WordPress logs
+        if: always() && (steps.provision.outcome == 'success' || steps.provision.outcome == 'failure')
+        run: |
+          mkdir -p tests/compatibility/.run
+          bash tests/compatibility/wp-env.sh logs --watch=false > tests/compatibility/.run/wp-env.log 2>&1 || true
+          bash tests/compatibility/wp-env.sh run cli -- cat wp-content/debug.log > tests/compatibility/.run/php.log 2>&1 || true
+          cat tests/compatibility/.run/php.log
+
+      # WP-CLI itself logs deprecations on new PHP; only OpenPorte's own entries matter here.
+      - name: Check the PHP log for OpenPorte entries
+        if: always() && steps.provision.outcome == 'success'
+        run: |
+          if grep -F '/wp-content/plugins/openporte/' tests/compatibility/.run/php.log; then
+            echo '::warning::OpenPorte wrote to the PHP log. See the lines above.'
+          fi
+
+      - name: Upload diagnostics
+        if: failure() && inputs.target != 'null'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compatibility-${{ fromJSON(inputs.target).wordpress }}
+          path: |
+            tests/compatibility/.run/*.log
+            tests/compatibility/.run/browser.json
+            tests/e2e/test-results/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: ignore

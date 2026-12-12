@@ -61,11 +61,11 @@ GPL project has been removed from GitHub by its original author — there is no 
 upstream to reference or merge from. **We are the canonical source.** Style and
 structure decisions are ours alone. License: GPLv2 or later.
 
-Pure PHP WordPress plugin at runtime — no build step is required to run it. CI is
-basic: GitHub Actions run the three static analysers (PHPCS, PHPMD, PHPStan) on pushes
-and pull requests to `main`. The two automated test suites are not in CI; run them
-yourself: a PHPUnit unit suite (`tests/phpunit/`, `npm run test:unit`) and a Playwright
-browser suite (`tests/e2e/`, against the wp-env bench). Composer (dev-only: `phpcs`/`phpmd`/`phpstan`/`phpunit`) and
+Pure PHP WordPress plugin at runtime — no build step is required to run it. GitHub
+Actions run the three static analysers (PHPCS, PHPMD, PHPStan) on pushes and pull
+requests to `main`, and PHPUnit plus a small browser compatibility set on pull
+requests (see `tests/compatibility/README.md`).
+Composer (dev-only: `phpcs`/`phpmd`/`phpstan`/`phpunit`) and
 npm (`bin/release/*.sh` release-prep scripts, see `docs/release-preparation.md`) are dev
 tooling, not shipped — both are excluded via `.distignore`.
 
@@ -101,8 +101,11 @@ memory or docs — audit the source. Two ways:
 
 ## Verification protocol
 
-CI runs only the static analysers (`.github/workflows/`). The two test suites are run
-by hand, cheapest first:
+For GitHub Actions compatibility checks, version pins, and release evidence,
+see `tests/compatibility/README.md`. When you change `Tested up to:` in `readme.txt`,
+update the WordPress pin in `tests/compatibility/versions.json` to a patch of that
+series **in the same commit**: otherwise version selection fails with
+`Invalid baseline` and blocks every PR. Run the relevant suites locally, cheapest first:
 
 - **PHPUnit** (`tests/phpunit/`, `npm run test:unit`) — seconds, no WordPress and
 no Docker: it runs against a small WordPress stand-in (`tests/phpunit/wp-shim.php`).

@@ -34,7 +34,9 @@ for (const driver of drivers) {
       for (const floating of FLOATING_MODES) {
         const label = `auto=${auto || 'disabled'} floating=${floating ? 'on' : 'off'}`;
 
-        test(`accepts a solved submission (${label})`, async ({ page }) => {
+        // Covers the manual checkbox and, with floating on, the implied onsubmit replay.
+        const tag = !auto ? '@compatibility' : [];
+        test(`accepts a solved submission (${label})`, { tag }, async ({ page }) => {
           applyCombo({ auto, floating });
           driver.reset?.(ctx);
           const marker = `e2e ${driver.key} ${label} #${++counter} ${Date.now()}`;
@@ -69,7 +71,7 @@ for (const driver of drivers) {
       }
     }
 
-    test('rejects a submission that bypasses the widget', async ({ page }) => {
+    test('rejects a submission that bypasses the widget', { tag: '@compatibility' }, async ({ page }) => {
       // One negative control per integration: without it, a combo could
       // "pass" simply because server-side verification is not wired up.
       applyCombo({ auto: '', floating: 0 });
