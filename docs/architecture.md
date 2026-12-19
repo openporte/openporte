@@ -226,6 +226,7 @@ integrations/              15 integration files (each self-registers its hooks):
   contact-form-7.php       Contact Form 7 (wpcf7_spam).
   gravityforms.php + gravityforms/{addon.php, field.php}    GF add-on + custom field.
   elementor.php  + elementor/field.php                      Elementor Pro custom field.
+  fluentform.php           Fluent Forms (classic). Allowlist the widget field for AJAX validation, then strip it before persistence.
   formidable.php + formidable/{OpenPorteFieldType.php, builder-field.php, builder-settings.php}
                            Formidable custom field (autoloaded class).
   forminator.php           Forminator.

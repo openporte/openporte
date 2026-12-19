@@ -33,6 +33,13 @@ class OpenPortePlugin
   public static $option_integration_contact_form_7 = "openporte_integration_contact_form_7";
   public static $option_integration_custom = "openporte_integration_custom";
   public static $option_integration_elementor = "openporte_integration_elementor";
+  /**
+   * Fluent Forms integration setting.
+   *
+   * @since 1.31.0
+   * @var string
+   */
+  public static $option_integration_fluentform = 'openporte_integration_fluentform';
   public static $option_integration_formidable = "openporte_integration_formidable";
   public static $option_integration_forminator = "openporte_integration_forminator";
   public static $option_integration_gravityforms = "openporte_integration_gravityforms";
@@ -550,6 +557,16 @@ class OpenPortePlugin
 
   public function get_integration_enfold_theme() {
     return get_option(OpenPortePlugin::$option_integration_enfold_theme);
+  }
+
+  /**
+   * Whether to protect classic Fluent Forms submissions.
+   *
+   * @since 1.31.0
+   * @return bool
+   */
+  public function get_integration_fluentform() {
+    return (bool) get_option( self::$option_integration_fluentform );
   }
 
   public function get_integration_formidable()

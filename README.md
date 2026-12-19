@@ -131,6 +131,7 @@ Protection v2/v3 WordPress plugin instead.
 - Contact Form 7
 - Elementor Pro Forms (deprecated — paid plugin)
 - Enfold Theme (deprecated — paid plugin)
+- Fluent Forms (classic forms only, excluding conversational forms)
 - Formidable Forms
 - Forminator
 - GravityForms
@@ -387,6 +388,7 @@ alias** (via WordPress' deprecated-hook mechanism); use the `openporte_*` names.
   `wordpress_register`, `wordpress_reset_password`, `wordpress_comments` (also
   wpDiscuz comments), `woocommerce_login`, `woocommerce_register`,
   `woocommerce_reset_password`, `contact_form_7`, `html_forms`, `wpforms`,
+  `fluentform`,
   `forminator`, `formidable`, `gravityforms`, `elementor`, `coblocks`,
   `enfold_theme`, and `wpmembers`, the one exception to the suffix rule:
   WP-Members registration is checked when `wordpress_register` is on, but

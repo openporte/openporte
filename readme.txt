@@ -357,6 +357,7 @@ for the reset limitations, including re-import of legacy ALTCHA settings.
 * CoBlocks
 * Contact Form 7
 * Elementor Pro Forms (deprecated — paid plugin, see Deprecations)
+* Fluent Forms (classic forms only, excluding conversational forms)
 * Formidable Forms
 * Forminator
 * GravityForms
