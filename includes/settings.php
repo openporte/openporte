@@ -702,6 +702,11 @@ if (is_admin()) {
         'requires' => 'enfold-theme',
         'inactive_hint' => __('Theme not active.', 'openporte'),
       ),
+      OpenPortePlugin::$option_integration_fluentform => array(
+        'title'    => __( 'Fluent Forms', 'openporte' ),
+        'label'    => __( 'Protect classic Fluent Forms submissions. Conversational forms are excluded.', 'openporte' ),
+        'requires' => 'fluentform',
+      ),
       OpenPortePlugin::$option_integration_formidable => array(
         'title' => __('Formidable Forms', 'openporte'),
         'label' => __('Protect Formidable Forms submissions.', 'openporte'),
